@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GLSL shape guide</title>
+<meta name="claude:search" content="A visual reference of 56 shapes for GLSL shaders: mathematical curves, fashion VFX, London art-scene motifs and Tube geometry. Each has a live animated example, a description, a build note and a motion note. Pick a shape, adjust colors, stroke and speed, check it at small sizes, then copy its shader or a written brief. Like a pattern book crossed with a small Shadertoy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170b12);--ink:light-dark(#22101b,#f7ecef);--soft:light-dark(#6a5561,#bda9b3);--rule:light-dark(#dfd3d9,#432c39);--g:#2a1020;--gi:#fff;--hot:#ff4f45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk","Instrument Sans",sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:19px}
+p{margin:0}canvas{display:block;width:100%}
+.band{padding:clamp(24px,4vw,56px) max(16px,calc((100vw - 1240px)/2),4vw)}
+#bench{background:var(--g);color:var(--gi)}
+#bench header{margin-bottom:24px}#bench header p{margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,64px);align-items:start}
+#big{aspect-ratio:3/4}
+.info{display:grid;gap:18px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}dt{font-weight:600}dd{margin:0}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+label{display:grid;gap:2px;font-size:14px;font-weight:500}
+input,select,button{font:inherit;color:inherit}
+input[type=range]{width:100%;height:32px;accent-color:currentColor;margin:0}
+input[type=color]{width:100%;height:44px;padding:3px;border:1px solid currentColor;border-radius:6px;background:none;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+button,select{min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:6px;background:none;font-weight:500;cursor:pointer}
+select option{color:#111;background:#fff}
+#copy{background:var(--gi);color:var(--g);border-color:var(--gi)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.sw{display:flex;padding:0;width:56px;overflow:hidden}.sw i{flex:1;height:42px}
+.sizes{display:flex;flex-wrap:wrap;align-items:end;gap:20px}.sizes figure{margin:0;flex:none;white-space:nowrap;font-size:13px}.sizes canvas{outline:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+pre{margin:0;padding:14px;max-height:270px;overflow:auto;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;tab-size:2}
+summary{cursor:pointer;padding:10px 0;font-weight:500}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-bottom:8px}
+#q{height:44px;padding:0 14px;border:1px solid var(--soft);border-radius:6px;background:none;width:100%}
+section.fam{padding-top:36px}section.fam>p{color:var(--soft);max-width:66ch;margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr));gap:30px 18px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;border:0;padding:0;border-radius:0;font-weight:400;justify-content:flex-start;align-items:stretch}
+.card canvas{aspect-ratio:3/4;margin-bottom:4px;background:var(--g)}
+.card[aria-pressed=true] canvas{outline:4px solid var(--hot);outline-offset:3px}
+.card:hover h3{text-decoration:underline;text-underline-offset:4px}
+.card p{font-size:15px;line-height:1.42}.card small{font-size:13px;color:var(--soft)}
+#rules{background:#fbe6a0;color:#2a1020}
+#rules .cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:28px 40px;margin-top:22px}
+#rules h3{margin-bottom:5px}#rules a{color:inherit}
+#rules ol{margin:0;padding-left:1.2em}
+#msg{font-weight:500}#msg:empty{display:none}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}#big{width:min(100%,300px);margin:auto}.card p{font-size:14px}.grid{gap:26px 14px}}
+</style></head><body>
+<main>
+<div class="band" id="bench">
+ <header><h1>GLSL shape guide</h1><p>56 live shaders to pick from, tune and copy. Choose any shape below to load it here.</p></header>
+ <div class="two">
+  <canvas id="big" role="img"></canvas>
+  <div class="info">
+   <div><h2 id="nm"></h2><p id="ds" style="margin-top:8px"></p></div>
+   <dl><dt>Build</dt><dd id="bd"></dd><dt>Motion</dt><dd id="mv"></dd><dt>Size</dt><dd id="sz"></dd></dl>
+   <div class="row"><button id="copy">Copy shader</button><select id="fmt" aria-label="Shader format"><option value="toy">For Shadertoy</option><option value="gl">For WebGL 2</option></select><button id="brief">Copy written brief</button></div>
+   <p id="msg" role="status"></p>
+   <div class="row" id="pals" role="group" aria-label="Palettes"></div>
+   <div class="cols"><label>Shape<input type="color" id="ink"></label><label>Accent<input type="color" id="accent"></label><label>Ground<input type="color" id="ground"></label></div>
+   <div class="ctl"><label>Stroke width<input type="range" id="width" min=".4" max="2.5" step=".05"></label><label>Speed<input type="range" id="speed" min="0" max="2.5" step=".05"></label></div>
+   <div class="sizes" id="sizes"><figure><canvas data-w="96"></canvas>96 px</figure><figure><canvas data-w="48"></canvas>48 px</figure><figure><canvas data-w="24"></canvas>24 px</figure><button id="play"></button></div>
+   <details><summary>Shape code</summary><pre id="src" tabindex="0"></pre></details>
+  </div>
+ </div>
+</div>
+<div class="band" id="lib">
+ <div class="tools"><input id="q" type="search" placeholder="Search shapes, such as fold or ring" aria-label="Search shapes"><select id="size" aria-label="Filter by size"><option value="">Any size</option><option value="S">Reads small</option><option value="M">Medium up</option><option value="L">Close-up only</option></select></div>
+ <div id="fams"></div><p id="none" hidden style="padding:32px 0">No shapes match. Try a different word or choose “Any size”.</p>
+</div>
+<div class="band" id="rules">
+ <h2>Directing any of these shapes</h2>
+ <div class="cl">
+  <div><h3>Fix the outline, move the light</h3><p>One highlight traveling along a still silhouette stays readable even at thread width.</p></div>
+  <div><h3>Pin one end</h3><p>Hold the anchor and let movement grow toward the free end. That is what makes a shape read as fabric.</p></div>
+  <div><h3>Set a minimum width</h3><p>Keep twists at 15% of full width or more, so a ribbon never disappears when it turns edge-on.</p></div>
+  <div><h3>Keep the accent under 2%</h3><p>Use it once: a stitch, a tip or the reverse side. Naples Yellow <b>#FBE6A0</b> works well. Sanzo Wada pairs it with <a href="https://wada.ink/palettes/v2-105">blues and white</a> and with <a href="https://wada.ink/palettes/14">Spinel Red</a>.</p></div>
+  <div><h3>Match detail to size</h3><p>For small placements, choose a clean outline with one moving highlight. Branches, barbs and fine pleats turn to shimmer unless they are close up.</p></div>
+  <div><h3>Adding shapes to AI video</h3><ol><li>Lock the look with high-resolution stills.</li><li>Draft motion at 480p or 720p.</li><li>Rough-cut, then regenerate keepers at native 1080p.</li><li>Upscale clip by clip if you need 4K.</li><li>Composite the shader last, so it stays crisp.</li></ol></div>
+ </div>
+</div>
+</main>
+<script>
+// Every shape: id, name, family, smallest size it reads at (S/M/L), description, build note, motion note, GLSL.
+// GLSL contract: p.x is about -0.75..0.75, p.y is -1..1 (up). Draw into the global `col` with fill() / line() / stroke().
+const SHAPES = [
+// ---------- maths ----------
+["clothoid","Clothoid","maths","S","Starts almost straight and curls progressively tighter. The most natural way to turn a thread into a drawn line.","Heading angle = k × s², so curvature grows steadily with length.","Wind and unwind k by a few percent.",`
+void shape(vec2 p) {
+  vec2 a = vec2(-.56, .88), b; float d = 9., h = 0.;
+  float k = 9. + .7 * sin(T);                 // how tightly it winds
+  for (int i = 0; i < 150; i++) {
+    float s = float(i) / 150., g = -PI / 2. + k * s * s;
+    b = a + .0237 * vec2(cos(g), sin(g));
+    float l = seg(p, a, b);
+    if (l < d) { d = l; h = s; }
+    a = b;
+  }
+  line(d, W, lit(uInk, glint(h)));
+}`],
+["damped-sine","Damped sine wave","maths","S","One broad sway, a smaller return, then a straight tail.","x = A × e^(−2.4s) × sin(11s)","Slide the phase slowly and keep the top pinned.",`
+vec2 curve(float s, float k) {
+  float x = .55 * exp(-2.4 * s) * sin(11. * s - .5 * sin(T)) * smoothstep(0., .12, s);
+  return vec2(x, .88 - 1.76 * s);
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["bezier-s","Cubic Bézier S-curve","maths","S","A shallow S whose lower bend pushes out farther than the upper one.","Four control points; the middle two sit on opposite sides.","Drift one middle handle. The ends stay put.",`
+vec2 curve(float s, float k) {
+  vec2 a = vec2(0., .88), b = vec2(.75 + .1 * sin(T), .3), c = vec2(-1.15, -.2), d = vec2(.12, -.88);
+  float u = 1. - s;
+  return u*u*u*a + 3.*u*u*s*b + 3.*u*s*s*c + s*s*s*d;
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["log-spiral","Logarithmic spiral","maths","M","A fine stem that rolls into a tightening curl at the tip.","r = a × e^(−bθ)","Let a glint run down the stem and vanish into the center.",`
+vec2 curve(float s, float k) {
+  vec2 c = vec2(-.14, -.32);
+  if (s < .4) return c + vec2(.4, 0.) + (1. - s / .4) * vec2(.24, 1.2);
+  float u = (s - .4) / .6, a = -u * 4.6 * PI;
+  return c + .4 * exp(-2.9 * u) * vec2(cos(a), sin(a));
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["cusp","Semicubical cusp","maths","S","Two bowed sides meet at one sharp point, like a split filament pinched shut.","x = a × u³, y = b × u²","Open and close the mouth. The point never moves.",`
+vec2 curve(float s, float k) {
+  float u = s * 2. - 1.;
+  return vec2((.42 + .06 * sin(T)) * u*u*u, -.85 + 1.7 * u*u);
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["lissajous","Figure-eight Lissajous","maths","M","A tall, skinny loop with one crossing, like a loose knot held in midair.","x = sin(2θ + φ), y = cos θ","Rock φ to make the loop appear to turn.",`
+vec2 curve(float s, float k) {
+  float a = s * 2. * PI;
+  return vec2(.34 * sin(2. * a + .45 * sin(T)), .85 * cos(a));
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["superellipse","Superellipse","maths","S","A long outline with softened corners. Reads as jewelry or hardware.","|x/a|ⁿ + |y/b|ⁿ = 1","Breathe n between about 2.5 and 5.",`
+vec2 curve(float s, float k) {
+  float a = s * 2. * PI, n = 3.8 + 1.2 * sin(T);
+  vec2 c = vec2(cos(a), sin(a));
+  return sign(c) * pow(abs(c) + 1e-5, vec2(2. / n)) * vec2(.27, .82);
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["catenary","Catenary","maths","S","A filament slung between two anchors, with a deep, uneven sag.","y = a × cosh((x − x₀)/a)","Hold the line still and send light from anchor to anchor.",`
+vec2 curve(float s, float k) {
+  float x = mix(-.5, .45, s), a = .2;
+  return vec2(x, a * cosh((x - .05) / a) - .85);
+}
+void shape(vec2 p) {
+  stroke(p, 0., uInk);
+  fill(length(p - curve(0., 0.)) - W * 2.4, uAccent, 1.);
+  fill(length(p - curve(1., 0.)) - W * 2.4, uAccent, 1.);
+}`],
+["rose-petal","Rose-curve petal","maths","M","One narrow petal pointing down, both sides returning to the same root.","r = cos(3θ), one lobe only","Sway from the root like a hanging leaf.",`
+vec2 curve(float s, float k) {
+  float a = mix(-PI, PI, s) / 6., r = 1.68 * cos(3. * a);
+  return vec2(0., .85) + rot(.07 * sin(T)) * (r * vec2(sin(a), -cos(a)));
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["cycloid","Cycloid segment","maths","S","One rounded sweep that ends in a sharp cusp, with a clean flick at the tip.","The path of a point on a rolling circle.","Roll the generating circle and let its point draw the line.",`
+vec2 curve(float s, float k) {
+  float a = s * 2. * PI, r = .272;
+  return vec2(r * (1. - cos(a)) - r, .85 - r * (a - sin(a)));
+}
+void shape(vec2 p) {
+  float s = .5 - .5 * cos(T * .6), r = .272;
+  vec2 c = vec2(0., .85 - r * s * 2. * PI);
+  line(abs(length(p - c) - r), W * .3, mix(uGround, uInk, .55));
+  line(trace(p, 0.).x, W, uInk);
+  fill(length(p - curve(s, 0.)) - W * 2.6, uAccent, 1.);
+}`],
+["helix","Helix","maths","M","A thin coil seen side-on, fading where it passes behind itself.","x = r × sin θ, with cos θ as depth","Turn it. A steady rotation reads as a rising screw.",`
+vec2 curve(float s, float k) {
+  float a = s * 12. * PI - T;
+  return vec2(.2 * sin(a), .85 - 1.7 * s + .035 * cos(a));
+}
+void shape(vec2 p) {
+  vec2 h = trace(p, 0.);
+  float front = .5 + .5 * cos(h.y * 12. * PI - T);
+  line(h.x, W * mix(.55, 1.1, front), mix(uGround, uInk, mix(.35, 1., front)));
+}`],
+["double-helix","Double helix","maths","M","Two strands crossing at even intervals, one solid and one nearly transparent.","Two helices, half a turn apart","Rotate both together. Change opacity, not speed.",`
+vec2 curve(float s, float k) {
+  float a = s * 5. * PI - T + k * PI;
+  return vec2(.24 * sin(a), .85 - 1.7 * s);
+}
+void shape(vec2 p) {
+  vec2 h = trace(p, 1.);
+  fill(h.x - W * 1.1, uAccent, .45);
+  h = trace(p, 0.);
+  float front = .5 + .5 * cos(h.y * 5. * PI - T);
+  line(h.x, W, mix(uGround, uInk, mix(.55, 1., front)));
+}`],
+["tractrix","Tractrix","maths","S","Leaves its anchor sideways, then eases into a vertical line it never quite reaches.","x = a × sech u, y = −a(u − tanh u)","Let the tail settle, as if something is dragging it.",`
+vec2 curve(float s, float k) {
+  float u = 4.5 * s;
+  return vec2(.72 / cosh(u) - .3 + .02 * s * sin(T), .82 - .48 * (u - tanh(u)));
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["wave-packet","Wave packet","maths","M","A straight thread with a single burst of ripples in the middle.","Sine wave × Gaussian envelope","Move the ripples through a slower envelope.",`
+vec2 curve(float s, float k) {
+  float e = (s - .5 - .08 * sin(T * .5)) / .15;
+  return vec2(.34 * exp(-e * e) * sin(62. * s - 3. * T), .88 - 1.76 * s);
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["chirp","Chirp","maths","M","A wave that starts wide and tightens toward the tip.","Phase grows with s³, amplitude shrinks","Push the phase downward so energy gathers at the tip.",`
+vec2 curve(float s, float k) {
+  return vec2(.36 * (1. - .85 * s) * sin(5. * s + 38. * s*s*s - T) * smoothstep(0., .15, s), .88 - 1.76 * s);
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["vesica","Vesica piscis","maths","S","A slim almond formed where two circles overlap.","max(circle A, circle B)","Open it like an eye by changing the width only.",`
+void shape(vec2 p) {
+  float w = .24 + .05 * sin(T), h = .84;
+  float R = (h*h + w*w) / (2. * w), o = R - w;
+  float d = max(length(p - vec2(o, 0.)), length(p + vec2(o, 0.))) - R;
+  fill(d, uInk, .16);
+  line(abs(d), W, uInk);
+}`],
+["hyperboloid","Hyperboloid","maths","L","Straight lines twisted into a narrow-waisted sheath.","Join two rings with straight lines, then rotate one ring","Turn slowly, or twist to tighten the waist.",`
+void shape(vec2 p) {
+  float tw = 2.2 + .3 * sin(T * .7);          // more twist = tighter waist
+  for (int i = 0; i < 20; i++) {
+    float a = float(i) / 20. * 2. * PI + T * .25, b = a + tw;
+    vec2 q = vec2(.46 * cos(a), .8 + .07 * sin(a)), r = vec2(.46 * cos(b), -.8 + .07 * sin(b));
+    fill(seg(p, q, r) - W * .4, uInk, .55 + .45 * sin(a));
+  }
+}`],
+["catenoid","Catenoid","maths","L","A soap-film neck that pinches inward and flares at both ends.","Radius = c × cosh(y/a)","Ripple the rings along the neck and keep the ends fixed.",`
+void shape(vec2 p) {
+  for (int i = 0; i < 13; i++) {
+    float y = mix(-.8, .8, float(i) / 12.);
+    float r = .14 * cosh(y / .42) * (1. + .05 * sin(T * 1.5 + y * 6.));
+    line(abs(ellipse(p - vec2(0., y), vec2(r, r * .17))), W * .4, mix(uGround, uInk, .8));
+  }
+  if (abs(p.y) < .8) {
+    float r = .14 * cosh(p.y / .42), m = .333 * sinh(p.y / .42);
+    line(abs(abs(p.x) - r) / sqrt(1. + m*m), W, uInk);
+  }
+}`],
+["mobius","Möbius loop","maths","M","A long hanging loop of ribbon with a single half-twist.","Ribbon width = |cos(θ/2)| around a closed loop","Travel the twist around the loop.",`
+vec2 curve(float s, float k) {
+  float a = s * 2. * PI;
+  return vec2(.36 * sin(a), .74 * cos(a));
+}
+void shape(vec2 p) {
+  vec2 h = trace(p, 0.);
+  float c = abs(cos(h.y * PI + T * .5));       // one half-twist per lap
+  fill(h.x - mix(W * .5, .11, c), mix(uInk * .4, lit(uInk, .25 * c*c*c*c), c), 1.);
+}`],
+["trefoil","Trefoil knot","maths","M","One small, tight knot partway down a thread.","(sin t + 2 sin 2t, cos t − 2 cos 2t), z = −sin 3t","Tilt it gently. The over-and-under gaps give it depth.",`
+void shape(vec2 p) {
+  line(min(seg(p, vec2(0., .95), vec2(0., .27)), seg(p, vec2(0., -.53), vec2(0., -.95))), W, uInk);
+  vec2 q = rot(.12 * sin(T)) * p / .175, a = vec2(0., -1.), b;
+  float over = 9., under = 9., gap = 9.;         // near strand, far strand, cut-out
+  for (int i = 1; i <= 140; i++) {
+    float t = float(i) / 140. * 2. * PI;
+    b = vec2(sin(t) + 2. * sin(2.*t), cos(t) - 2. * cos(2.*t));
+    float d = seg(q, a, b) * .175, z = -sin(3.*t);
+    if (z > 0.) over = min(over, d); else under = min(under, d);
+    if (z > .55) gap = min(gap, d);
+    a = b;
+  }
+  line(under, W * 1.2, uInk);
+  fill(gap - W * 2.5, uGround, 1.);
+  line(over, W * 1.2, uInk);
+}`],
+["viviani","Viviani’s curve","maths","L","A figure-eight wrapped around an invisible sphere, so it seems to turn in space.","(cos²t, sin t × cos t, sin t)","Spin it on its vertical axis and fade the far side.",`
+vec3 space(float s) {
+  float a = s * 2. * PI, r = T * .5;
+  vec3 v = vec3(cos(a) * cos(a), sin(a) * cos(a), sin(a));
+  v.xy = rot(r) * v.xy;
+  return .7 * v;                               // x = across, z = up, y = depth
+}
+vec2 curve(float s, float k) { return space(s).xz; }
+void shape(vec2 p) {
+  line(abs(length(p) - .7), W * .25, mix(uGround, uInk, .4));
+  vec2 h = trace(p, 0.);
+  float near = .5 - .5 * space(h.y).y / .7;
+  line(h.x, W * mix(.6, 1.2, near), mix(uGround, uInk, mix(.45, 1., near)));
+}`],
+["cassini","Cassini oval","maths","S","An outline that pinches at the waist and splits into two drops.","Distance to A × distance to B = b²","Cross the threshold b = a so it splits and rejoins.",`
+void shape(vec2 p) {
+  float a = .55, b = .557 + .022 * sin(T);     // b < a splits it in two
+  float d = dist(length(p - vec2(0., a)) * length(p + vec2(0., a)) - b*b);
+  fill(d, uInk, .16);
+  line(abs(d), W, uInk);
+}`],
+["deltoid","Deltoid","maths","S","Three points joined by inward-curving sides, like a tiny thorn.","(2cos t + cos 2t, 2sin t − sin 2t)","Rotate it by a few degrees, never a full spin.",`
+vec2 curve(float s, float k) {
+  float a = s * 2. * PI;
+  vec2 v = vec2(2. * sin(a) - sin(2.*a), -2. * cos(a) - cos(2.*a));
+  return vec2(0., .16) + rot(.1 * sin(T)) * v * vec2(.21, .28);
+}
+void shape(vec2 p) { stroke(p, 0., uInk); }`],
+["fractal-branch","Fractal branch","maths","L","A thread that keeps forking, each fork finer than the last.","Fold with abs(x), rotate, shrink, repeat","Sway the fork angle so movement multiplies at the tips.",`
+void shape(vec2 p) {
+  vec2 q = vec2(p.x, .9 - p.y);
+  float sc = 1., d = 9.;
+  for (int i = 0; i < 7; i++) {
+    d = min(d, seg(q, vec2(0.), vec2(0., .55)) * sc - W * mix(sc, 1., .2));
+    q.y -= .55; q.x = abs(q.x);
+    q = rot(-.31 - .04 * sin(T)) * q / .68;
+    sc *= .68;
+  }
+  fill(d, uInk, 1.);
+}`],
+["lorenz","Lorenz trace","maths","L","A fine line looping unevenly around two centers, like loose thread.","Integrate the Lorenz system (σ 10, ρ 28, β 8/3)","Keep the path fixed and move a highlight along it.",`
+void shape(vec2 p) {
+  vec3 v = vec3(-6., -8., 22.);
+  vec2 a = vec2(0.), b; float d = 9., h = 0.;
+  for (int i = 0; i < 620; i++) {
+    v += .011 * vec3(10. * (v.y - v.x), v.x * (28. - v.z) - v.y, v.x * v.y - 2.667 * v.z);
+    b = vec2(v.x * .033, (v.z - 25.) * .037);
+    if (i > 20) { float l = seg(p, a, b); if (l < d) { d = l; h = float(i) / 620.; } }
+    a = b;
+  }
+  line(d, W * .5, mix(uInk, uAccent, glint(h)));
+}`],
+// ---------- fashion ----------
+["twisted-ribbon","Twisted ribbon","fashion","S","Satin that narrows to a hairline at each turn, then catches the light. The safest all-round choice.","Width × mix(0.15, 1.0, |cos(twist × s + time)|)","Move the twist down the ribbon. The accent flashes on the reverse.",`
+void shape(vec2 p) {
+  float s = (.9 - p.y) / 1.8;                  // 0 at the top, 1 at the hem
+  float a = 8. * s - T, c = cos(a);
+  float x = p.x - .07 * s * sin(3. * s - T * .7);
+  float w = .19 * mix(.15, 1., abs(c));        // the floor stops it vanishing edge-on
+  float n = x / w;
+  vec3 k = c > 0. ? uInk : uAccent;
+  k *= .55 + .45 * abs(c) - .18 * n * sign(c);
+  k = lit(k, .55 * exp(-sq((n - .9 * sin(a)) * 3.)) * abs(c));
+  fill(max(abs(x) - w, abs(p.y) - .9), k, 1.);
+}`],
+["metal-drip","Liquid-metal drip","fashion","S","A chrome strand that swells into a bead without ever falling.","Smooth union of a capsule and a circle","Let the bead sag and recover. Reflections do the rest.",`
+void shape(vec2 p) {
+  float y = -.42 - .07 * sin(T);
+  float a = seg(p, vec2(0., 1.1), vec2(0., y)) - .035;
+  float b = length((p - vec2(0., y)) * vec2(1., .85)) - .2;
+  float h = max(.3 - abs(a - b), 0.) / .3, d = min(a, b) - h*h * .075;
+  vec2 n = vec2(dFdx(d), dFdy(d)) / PX;
+  fill(d, chrome(n * smoothstep(-.2, 0., d)), 1.);
+}`],
+["plisse-fan","Micro-plissé fan","fashion","L","Tight pleats that open and close like an accordion.","Polar angle ÷ opening angle, repeated as triangles","Animate the opening angle. Pleat count never changes.",`
+void shape(vec2 p) {
+  vec2 q = vec2(p.x, .85 - p.y);
+  float open = .3 + .13 * sin(T), a = atan(q.x, q.y) / open, r = length(q);
+  float f = abs(fract(a * 8.) * 2. - 1.);      // 0..1 ridge, 16 pleats
+  f = mix(.5, f, smoothstep(.1, .6, r));       // soften where pleats merge
+  float d = max((abs(a) - 1.) * open * r, r - 1.58 - .045 * f);
+  vec3 k = uInk * mix(.4, 1., f);
+  k = mix(k, uAccent, smoothstep(1.5, 1.52, r));
+  fill(d, lit(k, .3 * f*f*f * (.5 + .5 * sin(a * 3. + T))), 1.);
+}`],
+["bias-drape","Bias-cut drape","fashion","M","A slim strip with a soft diagonal fold and a slow, heavy sway.","A swaying strip shaded by diagonal sine folds","Sway lags toward the hem. Slow means heavy.",`
+void shape(vec2 p) {
+  float s = (.9 - p.y) / 1.8;
+  float x = p.x - .13 * s * sin(T * .8 - 2.2 * s);
+  float w = .15 + .13 * s*s, hem = p.y + .82 - .35 * x;
+  float f = .5 + .5 * sin(13. * x + 5.5 * p.y + 1.5 * sin(3. * s) + .5 * sin(T * .8));
+  vec3 k = lit(uInk * mix(.4, 1., f), .35 * f*f*f*f*f);
+  k = mix(k, uAccent, smoothstep(.035, .025, hem));
+  fill(max(max(abs(x) - w, -hem), p.y - .9), k, 1.);
+}`],
+["bead-strand","Bead strand","fashion","M","Tiny spheres that sparkle one after another.","Repeat a circle along y with round()","Delay each bead’s sparkle by its index.",`
+void shape(vec2 p) {
+  float gap = .155, i = clamp(round(p.y / gap), -5., 5.);
+  float x = .05 * sin(T * .8 + i * .22) * (5. - i) / 10.;
+  float cord = abs(p.x - .05 * sin(T * .8 + p.y / gap * .22) * (5. - p.y / gap) / 10.);
+  fill(max(cord - W * .4, -.8 - p.y), uInk, 1.);
+  vec2 q = p - vec2(x, i * gap); float r = .068, d = length(q) - r;
+  float z = sqrt(max(0., 1. - dot(q, q) / (r*r)));
+  vec3 k = (i == -5. ? uAccent : uInk) * (.35 + .75 * clamp(dot(vec3(q / r, z), vec3(-.45, .55, .7)), 0., 1.));
+  float spark = exp(-sq((fract(T * .3) * 16. - 8. + i) * .8));
+  fill(d, k, 1.);
+  fill(length(q - vec2(-.02, .025)) - .012 - .02 * spark, vec3(1.), .6 + .4 * spark);
+}`],
+["snake-chain","Snake chain","fashion","S","A smooth metallic line with a highlight sliding along it.","A thick curve with fine chevron links across it","Move one long highlight. The links stay still.",`
+vec2 curve(float s, float k) { return vec2(.16 * sin(s * 4.2 + .25 * sin(T)) * s, .95 - 1.8 * s); }
+void shape(vec2 p) {
+  vec2 h = trace(p, 0.);
+  float r = W * 3., n = h.x / r;
+  float link = abs(fract(h.y * 46. + n * .5) - .5) * 2.;
+  vec3 k = uInk * mix(.35, 1., sqrt(max(0., 1. - n*n))) * mix(.55, 1., smoothstep(.05, .4, link));
+  line(h.x, r, lit(k, .9 * glint(h.y) * (1. - .7 * n)));
+}`],
+["feather-barb","Feather barb","fashion","L","A curved spine with ultra-fine filaments along one side.","A spine plus slanted stripes, clipped to a taper","Ripple the filaments and leave the spine nearly still.",`
+void shape(vec2 p) {
+  float s = (.88 - p.y) / 1.76, c = .26 * sin(s * 2.6) - .3;
+  float x = p.x - c, len = .55 * pow(max(0., sin(PI * clamp(s * .93 + .07, 0., 1.))), .7);
+  float v = (p.y + x * .9 - x*x * .5 + .015 * sin(T * 1.4 + p.y * 5.) * x * 6.) * 34.;
+  float hair = abs(fract(v) - .5) / 34.;
+  float edge = len * (.82 + .18 * hash(floor(v)));
+  if (x > 0. && s > 0. && s < 1.) fill(max(hair - .0055, x - edge), mix(uInk, uAccent, smoothstep(.7, 1., x / len)), .9);
+  if (abs(p.y) < .88) line(abs(x) / 1.1, W * mix(1.1, .4, s), uInk);
+}`],
+["silk-fringe","Silk fringe","fashion","M","Five to seven threads swinging slightly out of sync.","Seven lines, each with its own phase and length","Offset each phase by about half a radian.",`
+void shape(vec2 p) {
+  line(seg(p, vec2(-.36, .82), vec2(.36, .82)), W * 1.5, uInk);
+  for (int i = 0; i < 7; i++) {
+    float k = float(i), s = (.82 - p.y) / 1.7;
+    float x = (k - 3.) * .115 + .16 * s*s * sin(T - s * 1.3 + k * .5);
+    float end = -.62 - .22 * hash(k + 3.);
+    float d = max(abs(p.x - x) / 1.05 - W * .7, max(end - p.y, p.y - .82));
+    fill(d, i == 5 ? uAccent : uInk * (.7 + .3 * hash(k)), 1.);
+  }
+}`],
+["glass-teardrop","Glass teardrop","fashion","M","A long, clear drop that bends whatever sits behind it.","Width = s^1.5 × √(1 − s); refract by flipping the background","Slide the background or the highlight, not the drop.",`
+vec3 behind(vec2 q) {                          // swap this for your scene texture
+  float b = smoothstep(.42, .5, abs(fract(q.y * 3. + q.x * 1.2 + T * .12) - .5));
+  return mix(mix(uGround, uInk, .25), uInk, b);
+}
+void shape(vec2 p) {
+  float s = clamp((.85 - p.y) / 1.7, 0., 1.), w = .98 * pow(s, 1.5) * sqrt(1. - s);
+  float d = dist(p.x*p.x - w*w), n = clamp(p.x / max(w, .001), -1., 1.);
+  if (abs(p.y) > .85) d = 1.;
+  vec3 k = behind(-p * 1.2 - vec2(n*n*n * .5, 0.));     // glass flips and bends
+  k = mix(k, uGround * .35, .75 * smoothstep(.55, 1., abs(n)));
+  k = lit(k, .85 * exp(-sq((n + .55) * 7.)) * smoothstep(.35, .7, s) * smoothstep(.97, .8, s));
+  fill(d, k, 1.);
+  line(abs(d), W * .35, lit(uInk, .5));
+}`],
+["ink-smoke","Ink-smoke wisp","fashion","M","A filament that dissolves into vapor at the hem.","Line width and noise both grow with distance","Scroll the noise downward and keep the top crisp.",`
+void shape(vec2 p) {
+  float s = clamp((.95 - p.y) / 1.9, 0., 1.);
+  vec2 q = vec2(p.x * 3., p.y * 2. + T * .5);
+  float n = fbm(q), m = fbm(q * 2.1 + n * 2.);
+  float x = p.x - s*s * (n - .5) * 1.3;
+  float w = W + .26 * s*s*s;
+  float a = exp(-sq(x / w)) * mix(1., smoothstep(.25, .75, m), smoothstep(.25, .8, s));
+  a *= 1. - smoothstep(.7, 1., s);
+  col = mix(col, mix(uInk, uAccent, .5 * s*s * m), clamp(a * 1.25, 0., 1.));
+}`],
+["organza-flare","Asymmetric organza flare","fashion","M","A hairline seam that opens into two sheer pleats, cut on a diagonal hem.","Width from smoothstep(0.65, 1.0, s)","Pin the seam and flutter only the hem.",`
+float pleat(vec2 p, float dir, float size) {
+  float s = (.9 - p.y) / 1.75, open = smoothstep(.45, 1., s);
+  float x = p.x - .03 * open * sin(T * 1.3 + 5. * s + dir);
+  float inner = -.05 * open, outer = W * .7 + size * open;
+  return max(max(inner - W * .7 - x * dir, x * dir - outer), -(p.y + .72 - .3 * p.x));
+}
+void shape(vec2 p) {
+  float a = pleat(p, -1., .3), b = pleat(p, 1., .52);
+  if (p.y > .92) return;
+  float folds = .5 + .5 * sin(atan(p.x, 1.1 - p.y) * 34. + sin(T));
+  fill(a, uInk * .75, .55 + .25 * folds);
+  fill(b, lit(uInk, .3 * folds), .6 + .2 * folds);
+  fill(max(b, .36 - p.x), uAccent, .95);
+}`],
+// ---------- art scene ----------
+["exposed-seam","Exposed seam","art","S","A bowed filament crossed by three uneven stitches. From Leigh Bowery’s club looks at Taboo.","One curve plus three short segments at irregular angles","Give one stitch a brief glint.",`
+vec2 curve(float s, float k) { return vec2(.2 * sin(PI * s) - .08, .88 - 1.76 * s); }
+void shape(vec2 p) {
+  line(trace(p, 0.).x, W, uInk);
+  for (int i = 0; i < 3; i++) {
+    float k = float(i);
+    vec2 c = curve(.28 + .21 * k + .05 * k*k * .5, 0.), v = vec2(.13 + .035 * hash(k + 2.), .07 * (hash(k * 3. + 1.) - .3) * 2.);
+    vec3 q = i == 2 ? lit(uAccent, .8 * pow(.5 + .5 * sin(T * 1.5), 8.)) : uInk;
+    line(seg(p, c - v, c + v * .8), W * .9, q);
+  }
+}`],
+["pencil-bracket","Red-pencil bracket","art","S","A tall hand-drawn bracket with a hooked tip, like a correction in the margin. From BANK’s Fax-Bak.","Straight segments, bent by noise and broken by grain","Redraw the wobble about four times a second.",`
+void shape(vec2 p) {
+  float f = floor(T * 4.);
+  vec2 q = p + .035 * (vec2(noise(p * 4. + f * 7.), noise(p * 4. + 20. + f * 3.)) - .5);
+  float d = min(seg(q, vec2(.2, .8), vec2(-.13, .77)), seg(q, vec2(-.13, .77), vec2(-.16, -.76)));
+  d = min(d, min(seg(q, vec2(-.16, -.76), vec2(.17, -.82)), seg(q, vec2(.17, -.82), vec2(.2, -.66))));
+  float grain = noise(p * vec2(90., 60.)) * .7 + noise(p * 30.) * .5;
+  fill(d - W * (.8 + .5 * noise(p * 5.)), uInk, smoothstep(.25, .6, grain));
+}`],
+["projector-scratch","Projector scratch","art","S","A pale vertical scratch with two sharp gaps and a colored edge. From Exploding Cinema’s film nights.","A hard line, a one-sided color offset, two cuts","Jump sideways on occasional frames. Never ease it.",`
+void shape(vec2 p) {
+  float f = floor(T * 10.), j = hash(f) > .7 ? (hash(f + 9.) - .5) * .06 : 0.;
+  float x = p.x - j - .012 * (noise(vec2(p.y * 5., f * .2)) - .5);
+  float cut = max(.05 - abs(p.y - .28), .025 - abs(p.y + .36));
+  fill(max(abs(x - W * 1.3) - W * .8, cut), uInk, 1.);
+  fill(max(abs(x) - W * (.6 + .5 * noise(vec2(p.y * 14., f))), cut), mix(uAccent, vec3(1.), .5), 1.);
+  for (int i = 0; i < 5; i++) {
+    vec2 c = vec2(hash(f + float(i)) - .5, hash(f * 1.7 + float(i) * 4.) * 2. - 1.) * vec2(1.3, .9);
+    fill(length(p - c) - .008, uAccent, .7);
+  }
+}`],
+["liquid-crystal","Liquid-crystal sliver","art","M","A tapered outline that opens into nested lobes with color drifting inside. From Gustav Metzger’s light projections.","Distance bands through a cosine palette","Drift the color faster than the outline.",`
+void shape(vec2 p) {
+  float w = .27 + .06 * sin(T * .6), h = .86;
+  p.x += .05 * sin(p.y * 3. + T * .5);
+  float R = (h*h + w*w) / (2. * w), o = R - w;
+  float d = max(length(p - vec2(o, 0.)), length(p + vec2(o, 0.))) - R;
+  float v = d * 4. + 1.6 * fbm(p * 2.5 + T * .15);
+  vec3 film = .55 + .45 * cos(2. * PI * (v + vec3(0., .33, .62)));
+  fill(d, mix(film, uInk, .45), 1.);
+  fill(abs(d + .1) - W * .4, uGround, .8);
+  line(abs(d), W * .7, uInk);
+}`],
+["chrome-blade","Chrome blade","art","S","A narrow convex wedge with a moving edge highlight. From the airbrushed look of 1990s rave flyers.","Width tapers to zero; shade by reflected horizon","Roll the reflection from one side to the other.",`
+void shape(vec2 p) {
+  float s = clamp((.88 - p.y) / 1.76, 0., 1.);
+  float w = .2 * sqrt(s * 5.) * exp(-s * 1.1) * (1. - s) + .0001;
+  float x = p.x - .12 * s*s + .03, n = clamp(x / w, -1., 1.);
+  float d = max((abs(x) - w) / 1.05, abs(p.y) - .88);
+  vec3 k = chrome(vec2(n * .8, .55 * sin(n * 2. + s * 3. + T * .8)));
+  fill(d, mix(k, k * uInk * 1.6, step(0., n) * .7), 1.);
+}`],
+["dubplate-groove","Dubplate groove","art","S","Two hairline arcs that draw together near the bottom. From London’s sound-system culture.","Two mirrored curves closing toward the tip","Run a highlight down one arc and a delayed echo down the other.",`
+vec2 curve(float s, float k) {
+  float side = k * 2. - 1.;
+  return vec2(side * (.25 * sqrt(1. - s) + .025) + .12 * sin(s * 3.) + .006 * sin(s * 150.), .88 - 1.76 * s);
+}
+void shape(vec2 p) {
+  vec2 a = trace(p, 0.), b = trace(p, 1.);
+  line(a.x, W * .75, mix(uInk, uAccent, glint(a.y)));
+  line(b.x, W * .75, mix(uInk, uAccent, .6 * glint(b.y + .22)));
+}`],
+["pirate-trace","Pirate-radio trace","art","M","A steady line broken halfway down by a short, angular burst, as if the signal dropped.","Random steps joined by straight lines, masked to the middle","Hold still, burst, hold. Step it instead of easing.",`
+vec2 curve(float s, float k) {
+  float f = floor(T * 7.), i = s * 40., e = smoothstep(.16, .05, abs(s - .5));
+  float a = hash(floor(i) + f * 3.) - .5, b = hash(floor(i) + 1. + f * 3.) - .5;
+  return vec2(e * mix(a, b, fract(i)) * (.75 + .35 * hash(f)), .88 - 1.76 * s);
+}
+void shape(vec2 p) { line(trace(p, 0.).x, W * .9, uInk); }`],
+["torn-zine","Torn zine edge","art","M","A paper sliver with one straight edge, one ragged edge and a few stray flecks. From DIY print archives.","A box whose right side is pushed around by noise","Keep it still, or swap between two tears like stop motion.",`
+void shape(vec2 p) {
+  float f = floor(T * 1.5), r = fbm(vec2(p.y * 5., f * 3.)) * .26 - .04 + noise(vec2(p.y * 45., f)) * .035;
+  float cut = max(-.13 - p.x, abs(p.y) - .85), ink = max(cut, p.x - r);
+  float fibre = noise(vec2(p.y * 80., 2.)) * .03 + .035;
+  fill(max(cut, p.x - r - fibre), mix(vec3(1.), uAccent, .35), 1.);
+  fill(ink, uInk, .86 + .14 * step(.5, noise(p * 70.)));
+  for (int i = 0; i < 6; i++) {
+    vec2 c = vec2(.26 + .28 * hash(float(i) + f), hash(float(i) * 2.3 + f) * 1.4 - .7);
+    fill(box(rot(float(i)) * (p - c), vec2(.016, .008)), uInk, 1.);
+  }
+}`],
+["gaffer-hinge","Gaffer-tape hinge","art","S","Two skinny strips meeting at a crooked angle under one overlapping patch. From Deptford’s DIY art spaces.","Three rotated boxes, flat and matte","Swing the lower strip from the joint by a few degrees.",`
+void shape(vec2 p) {
+  vec2 a = rot(.1) * (p - vec2(0., .05)), b = rot(-.32 + .06 * sin(T)) * (p - vec2(0., .05));
+  float weave = .9 + .1 * step(.5, fract(p.y * 45.));
+  fill(box(a - vec2(0., .4), vec2(.075, .42)), uInk * weave, 1.);
+  fill(box(b + vec2(0., .42), vec2(.075, .44)), uInk * .72 * weave, 1.);
+  fill(box(rot(-.12) * (p - vec2(0., .05)), vec2(.15, .085)), uAccent * weave, 1.);
+}`],
+["foil-ribbon","Crimped foil ribbon","art","M","A narrow strip with alternating folds that catch light at different moments. From Hassan Hajjaj’s packaging motifs.","A triangle-wave center line; each facet gets its own shade","Flash one facet at a time.",`
+void shape(vec2 p) {
+  float v = (p.y + .84) / .42, i = floor(v), f = fract(v), up = mod(i, 2.);
+  float c = mix(-.13, .13, mix(f, 1. - f, up));
+  float d = max((abs(p.x - c) - .13) / 1.18, abs(p.y) - .84);
+  float flash = pow(.5 + .5 * sin(T * 1.6 - i * 1.6), 6.);
+  vec3 k = uInk * mix(.5, .95, up) * (1. - .3 * f);
+  k = mix(k, uAccent, .85 * flash * smoothstep(.5, .1, abs(f - .5 + (p.x - c) * 1.5)));
+  fill(d, lit(k, .35 * flash), 1.);
+}`],
+// ---------- tube ----------
+["beck-dogleg","Beck dogleg","tube","S","Two vertical runs joined by one short 45° diagonal.","Three segments; only 45° and 90° angles","Send a pulse through the bends at constant speed.",`
+vec2 curve(float s, float k) {
+  float y = .88 - 1.76 * s;
+  return vec2(clamp(.16 - y, 0., .36) - .18, y);
+}
+void shape(vec2 p) { vec2 h = trace(p, 0.); line(h.x, W * 1.5, lit(uInk, glint(h.y))); }`],
+["station-ticks","Station ticks","tube","S","A straight stem with small square ticks on one side.","One line plus repeated short boxes","Light the ticks in order, like stops being reached.",`
+void shape(vec2 p) {
+  fill(box(p + vec2(.06, 0.), vec2(W * 1.5, .88)), uInk, 1.);
+  for (int i = 0; i < 3; i++) {
+    float on = exp(-sq((fract(T * .25) * 5. - 1. - float(i)) * 2.));
+    fill(box(p - vec2(.02, .42 - .42 * float(i)), vec2(.08, W * 1.5)), mix(uInk, uAccent, on), 1.);
+  }
+}`],
+["interchange-ring","Interchange ring","tube","S","A hairline stem interrupted by one hollow circle.","abs(length(p) − r) − w, with the center cleared","Pulse the ring once as light passes through.",`
+void shape(vec2 p) {
+  float s = (.88 - p.y) / 1.76, on = exp(-sq((fract(T * .25) * 1.4 - .75) * 9.));
+  line(seg(p, vec2(0., .88), vec2(0., -.88)), W * 1.3, lit(uInk, glint(s)));
+  float d = length(p) - .13;
+  fill(d, uGround, 1.);
+  line(abs(d), W * (1.5 + on), mix(uInk, uAccent, on));
+}`],
+["roundel-pendant","Roundel pendant","tube","M","A thin ring crossed by a short bar at the end of a stem. The most recognizable Tube reference.","Ring ∪ box, hung from a line","Swing it from the top like a pendant.",`
+void shape(vec2 p) {
+  p = rot(.06 * sin(T)) * (p - vec2(0., .95));
+  line(seg(p, vec2(0.), vec2(0., -.98)), W, uInk);
+  vec2 q = p + vec2(0., 1.24);
+  line(abs(length(q) - .25), W * 2.4, uInk);
+  fill(box(q, vec2(.36, .052)), uAccent, 1.);
+}`],
+["branch-junction","Branch junction","tube","S","One vertical line splits into two 45° legs, one ending sooner.","Three segments sharing a point","Alternate the pulse: left branch, then right.",`
+void shape(vec2 p) {
+  vec2 j = vec2(0., -.05); float w = W * 1.5;
+  float f = fract(T * .25) * 1.5, side = step(1., mod(floor(T * .25), 2.)) * 2. - 1.;
+  line(seg(p, vec2(0., .88), j), w, uInk);
+  line(seg(p, j, vec2(-.3, -.35)), w, uInk);
+  line(min(seg(p, j, vec2(.36, -.41)), seg(p, vec2(.36, -.41), vec2(.36, -.88))), w, uInk);
+  float y = .88 - 1.3 * f; vec2 c = y > j.y ? vec2(0., y) : vec2(side * (j.y - y), y);
+  if (y > -.35) fill(length(p - c) - w * 1.7, uAccent, 1.);
+}`],
+["johnston-diamond","Johnston diamond","tube","S","A straight stem with a small detached diamond beneath it, borrowed from the dot on Johnston’s i.","|x| + |y| − r","Turn the diamond slowly on its vertical axis.",`
+void shape(vec2 p) {
+  fill(box(p - vec2(0., .22), vec2(W * 1.8, .66)), uInk, 1.);
+  float w = mix(.35, 1., abs(cos(T * .6)));
+  vec2 q = abs(p + vec2(0., .66)) / vec2(w, 1.);
+  fill((q.x + q.y - .15) * .7 * w, lit(uAccent, .5 * (1. - w)), 1.);
+}`],
+["platform-gap","Platform gap","tube","S","Two aligned strokes with a crisp break between them.","One line minus a small box","A light pulse stops at the gap, then resumes below it.",`
+void shape(vec2 p) {
+  float d = max(box(p, vec2(W * 1.7, .88)), .075 - abs(p.y));
+  float f = fract(T * .22), y = f < .4 ? mix(1., .1, f / .4) : f < .6 ? .1 : mix(-.1, -1.1, (f - .6) / .4);
+  fill(d, mix(uInk, uAccent, exp(-sq((p.y - y) * 9.))), 1.);
+}`],
+["tunnel-mouth","Tunnel mouth","tube","M","Two fine rails joined by a semicircular cap, like an upside-down arch.","A U shape; nest copies for depth","Move the nested arches outward to suggest travel.",`
+float arch(vec2 p, float r) {
+  vec2 q = p + vec2(0., .5);
+  return q.y > 0. ? abs(abs(q.x) - r) : abs(length(q) - r);
+}
+void shape(vec2 p) {
+  if (p.y > .88) return;
+  for (int i = 0; i < 3; i++) {
+    float f = fract(float(i) / 3. + T * .12);
+    fill(arch(p, .33 * f) - W * .5, uInk, f * .6);
+  }
+  line(arch(p, .33), W * 1.3, uInk);
+}`],
+["escalator-chevrons","Escalator chevrons","tube","S","Three small open Vs stacked vertically.","y − |x| repeated three times","A slow downward light chase.",`
+void shape(vec2 p) {
+  for (int i = 0; i < 3; i++) {
+    float y = .42 - .46 * float(i), on = exp(-sq((fract(T * .3) * 5. - 1. - float(i)) * 1.3));
+    float d = min(seg(p, vec2(-.26, y + .22), vec2(0., y - .04)), seg(p, vec2(.26, y + .22), vec2(0., y - .04)));
+    line(d, W * 1.8, mix(mix(uGround, uInk, .6), mix(uInk, uAccent, on), .35 + .65 * on));
+  }
+}`],
+["tiled-border","Tiled border","tube","M","A narrow strip of three offset rectangles with a thin seam, like glazed station tiles.","Boxes shifted left and right, with a beveled edge","Slide one diagonal gloss across all three.",`
+void shape(vec2 p) {
+  for (int i = 0; i < 3; i++) {
+    float k = float(i);
+    vec2 q = p - vec2(mod(k, 2.) * .16 - .08, .56 - .56 * k);
+    float d = box(q, vec2(.19, .255)) - .01;
+    vec3 c = (i == 1 ? uAccent : uInk) * mix(.7, 1., smoothstep(0., -.035, d));
+    float g = smoothstep(.09, .05, abs(p.x * .6 + p.y - 1.5 + fract(T * .2) * 3.));
+    fill(d, lit(c, .5 * g), 1.);
+  }
+}`],
+].map(([id,name,fam,size,desc,build,move,code])=>({id,name,fam,size,desc,build,move,code:code.trim()}));
+
+const KIT = `const float PI = 3.14159265;
+float T, W, PX;                                // time, stroke half-width, one pixel
+vec3 col;                                      // running colour
+float sq(float x) { return x * x; }
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float hash(float n) { return fract(sin(n * 127.1 + 3.7) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); float n = i.x + i.y * 57.;
+  return mix(mix(hash(n), hash(n + 1.), f.x), mix(hash(n + 57.), hash(n + 58.), f.x), f.y);
+}
+float fbm(vec2 p) { return .5 * noise(p) + .3 * noise(p * 2.03 + 9.) + .2 * noise(p * 4.1 + 21.); }
+float seg(vec2 p, vec2 a, vec2 b) {
+  vec2 q = p - a, e = b - a;
+  return length(q - e * clamp(dot(q, e) / max(dot(e, e), 1e-8), 0., 1.));
+}
+float box(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
+float ellipse(vec2 p, vec2 r) { float a = length(p / r), b = length(p / (r * r)); return a * (a - 1.) / max(b, 1e-4); }
+float dist(float f) { return f * PX / max(length(vec2(dFdx(f), dFdy(f))), 1e-6); } // implicit -> distance
+vec3 lit(vec3 c, float g) { return mix(c, vec3(1.), clamp(g, 0., 1.)); }
+float glint(float s) { return exp(-sq((s + .25 - fract(T * .22) * 1.5) * 11.)); }
+void fill(float d, vec3 c, float a) { col = mix(col, c, a * smoothstep(PX, -PX, d)); }
+void line(float d, float w, vec3 c) { fill(d - w, c, 1.); }
+vec3 chrome(vec2 n) {
+  float h = n.y + .35 * n.x;
+  vec3 c = mix(vec3(.10, .09, .13), vec3(.62, .64, .72), smoothstep(-1., -.05, h));
+  c = mix(c, vec3(.16, .14, .2), smoothstep(-.04, .04, h) * (1. - smoothstep(.04, .5, h)));
+  return mix(c, vec3(1.), smoothstep(.2, .75, h) * .95);
+}`;
+const TRACE = `vec2 curve(float s, float k);                  // the shape defines this, s = 0..1
+vec2 trace(vec2 p, float k) {                  // returns (distance, position along the curve)
+  float d = 9., h = 0.; vec2 a = curve(0., k);
+  for (int i = 1; i <= 160; i++) {
+    float s = float(i) / 160.; vec2 b = curve(s, k), q = p - a, e = b - a;
+    float u = clamp(dot(q, e) / max(dot(e, e), 1e-8), 0., 1.), l = length(q - e * u);
+    if (l < d) { d = l; h = s + (u - 1.) / 160.; }
+    a = b;
+  }
+  return vec2(d, h);
+}
+void stroke(vec2 p, float k, vec3 c) { vec2 h = trace(p, k); line(h.x, W, lit(c, glint(h.y))); }`;
+const DRAW = `vec3 render(vec2 frag) {
+  vec2 p = (2. * frag - uRes) / uRes.y;
+  T = uTime; W = .016 * uWidth; PX = 1.5 / uRes.y; col = uGround;
+  shape(p);
+  return clamp(col, 0., 1.);
+}`;
+const body = s => [KIT, /\btrace\(|\bstroke\(/.test(s.code) ? TRACE : '', '// ---- '+s.name+' ----', s.code, DRAW].filter(Boolean).join('\n');
+const webgl = s => `#version 300 es
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime, uWidth;
+uniform vec3 uInk, uAccent, uGround;
+out vec4 outColor;
+${body(s)}
+void main() { outColor = vec4(render(gl_FragCoord.xy), 1.); }`;
+const glf = n => (+n).toFixed(3);
+const shadertoy = (s,S) => `#define uRes iResolution.xy
+#define uTime (iTime * ${glf(S.speed)})
+const float uWidth = ${glf(S.width)};
+const vec3 uInk = vec3(${rgb(S.ink).map(glf)}), uAccent = vec3(${rgb(S.accent).map(glf)}), uGround = vec3(${rgb(S.ground).map(glf)});
+${body(s)}
+void mainImage(out vec4 o, in vec2 f) { o = vec4(render(f), 1.); }`;
+function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)}
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FAM={maths:['Mathematical curves','Built from a formula, so they are easy to parameterize and animate.'],fashion:['Fashion VFX','Materials and garment behavior: satin, chrome, pleats, beads, glass.'],art:['London’s underground art scene','Marks borrowed from clubs, zines, film nights and pirate radio.'],tube:['London Underground','Tube-map geometry. The roundel is a TfL trademark, so adapt it before commercial use.']};
+const SIZE={S:'Reads small',M:'Medium up',L:'Close-up only'};
+const PAL=[['Spinel','#2a1020','#ff4f45','#fbe6a0'],['Naples','#fbe6a0','#c3213b','#1f4fa8'],['Cobalt','#1c3fb8','#ffffff','#fbe6a0'],['Sky','#93c1e8','#bd1b33','#fbe6a0'],['Paper','#ffffff','#151515','#e3223a']];
+const KEY='glsl-shape-guide';
+let S={id:'twisted-ribbon',ground:PAL[0][1],ink:PAL[0][2],accent:PAL[0][3],width:1,speed:1,play:!still,q:'',size:'',fmt:'toy'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+Object.assign(S,window.claude?.hot?.data||{});
+if(still)S.play=false;
+const find=id=>SHAPES.find(s=>s.id===id);
+if(find(location.hash.slice(1)))S.id=location.hash.slice(1);
+if(!find(S.id))S.id='twisted-ribbon';
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+// One WebGL context draws every plate, then copies it to that plate's 2D canvas.
+const glc=document.createElement('canvas');glc.width=900;glc.height=1200;
+const gl=glc.getContext('webgl2',{antialias:false});
+let progs={};const errors=window.shapeErrors=[];
+const VS='#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
+function prog(s){
+  if(progs[s.id]!==undefined)return progs[s.id];
+  const P=gl.createProgram();
+  for(const [t,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,webgl(s)]]){const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))errors.push(s.id+': '+gl.getShaderInfoLog(h));gl.attachShader(P,h)}
+  gl.linkProgram(P);
+  if(!gl.getProgramParameter(P,gl.LINK_STATUS)){errors.push(s.id+' link '+gl.getProgramInfoLog(P));return progs[s.id]=null}
+  const u={};for(const n of ['uRes','uTime','uWidth','uInk','uAccent','uGround'])u[n]=gl.getUniformLocation(P,n);
+  return progs[s.id]={P,u};
+}
+let clock=2.6,last=0;
+function draw(c,s,W){
+  if(!gl||gl.isContextLost())return;
+  const w=Math.min(900,Math.round(W)),h=Math.round(w*4/3);if(w<2)return;
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const g=prog(s);if(!g)return;
+  gl.viewport(0,0,w,h);gl.useProgram(g.P);
+  gl.uniform2f(g.u.uRes,w,h);gl.uniform1f(g.u.uTime,clock);gl.uniform1f(g.u.uWidth,S.width);
+  gl.uniform3fv(g.u.uInk,rgb(S.ink));gl.uniform3fv(g.u.uAccent,rgb(S.accent));gl.uniform3fv(g.u.uGround,rgb(S.ground));
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  c.getContext('2d').drawImage(glc,0,1200-h,w,h,0,0,w,h);
+}
+const dpr=()=>Math.min(2,devicePixelRatio||1);
+const seen=new Set(),dirty=new Set();
+$('fams').innerHTML=Object.entries(FAM).map(([k,[t,d]])=>`<section class="fam" id="${k}"><h2>${t}</h2><p>${d}</p><div class="grid">${SHAPES.filter(s=>s.fam===k).map(s=>`<button class="card" data-id="${s.id}"><canvas></canvas><h3>${s.name}</h3><p>${s.desc}</p><small>${SIZE[s.size]}</small></button>`).join('')}</div></section>`).join('');
+const cards=[...document.querySelectorAll('.card')].map(el=>({el,c:el.firstChild,s:find(el.dataset.id)}));
+cards.forEach(k=>dirty.add(k));
+const io=new IntersectionObserver(es=>es.forEach(e=>{const k=cards.find(k=>k.el===e.target);if(k){e.isIntersecting?seen.add(k):seen.delete(k)}else benchOn=e.isIntersecting}),{rootMargin:'80px'});
+let benchOn=true;cards.forEach(k=>io.observe(k.el));io.observe($('big'));
+const all=()=>{cards.forEach(k=>dirty.add(k));benchDirty=true};
+let benchDirty=true,odd=0;
+const ro=new ResizeObserver(all);ro.observe($('lib'));
+const small=[...document.querySelectorAll('#sizes canvas')];
+small.forEach(c=>{c.style.width=c.dataset.w+'px'});
+function frame(t){
+  const dt=Math.min(.1,(t-last)/1000);last=t;
+  const run=S.play&&S.speed>0;if(run)clock+=dt*S.speed;
+  if(benchDirty||(run&&benchOn)){const s=find(S.id);draw($('big'),s,$('big').clientWidth*dpr());small.forEach(c=>draw(c,s,c.dataset.w));benchDirty=false}
+  odd^=1;
+  if(run&&odd)for(const k of seen){draw(k.c,k.s,k.c.clientWidth*dpr());dirty.delete(k)}
+  let n=0;for(const k of dirty){draw(k.c,k.s,k.c.clientWidth*dpr());dirty.delete(k);if(++n>3)break}
+  requestAnimationFrame(frame);
+}
+glc.addEventListener('webglcontextlost',e=>e.preventDefault());
+glc.addEventListener('webglcontextrestored',()=>{progs={};all()});
+
+function show(){
+  const s=find(S.id);
+  $('nm').textContent=s.name;$('ds').textContent=s.desc;$('bd').textContent=s.build;$('mv').textContent=s.move;$('sz').textContent=SIZE[s.size];$('src').textContent=s.code;
+  $('big').setAttribute('aria-label','Live example: '+s.name);
+  for(const i of ['ink','accent','ground','width','speed','q','size','fmt'])if($(i).value!==String(S[i]))$(i).value=S[i];
+  $('play').textContent=S.play?'Pause motion':'Play motion';
+  cards.forEach(k=>k.el.setAttribute('aria-pressed',k.s.id===S.id));
+  const L=rgb(S.ground).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),y=.2126*L[0]+.7152*L[1]+.0722*L[2];
+  const r=document.documentElement.style;r.setProperty('--g',S.ground);r.setProperty('--gi',y>.18?'#160b12':'#fff');
+  save();
+}
+function filter(){
+  const q=S.q.trim().toLowerCase();let n=0;
+  cards.forEach(k=>{const ok=(!S.size||k.s.size===S.size)&&(!q||[k.s.name,k.s.desc,k.s.build,k.s.move,FAM[k.s.fam][0]].join(' ').toLowerCase().includes(q));k.el.hidden=!ok;k.el.style.display=ok?'':'none';n+=ok});
+  document.querySelectorAll('.fam').forEach(f=>f.hidden=!f.querySelector('.card:not([hidden])'));$('none').hidden=n>0;
+}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);$('msg').textContent=m}catch{$('msg').textContent='Copying was blocked. Open “Shape code” to select it by hand.'}}
+const brief=s=>`Create a GLSL fragment shader of this shape: ${s.name}.
+Form: ${s.desc}
+Construction: ${s.build}
+Motion: ${s.move}
+Smallest use: ${SIZE[s.size].toLowerCase()}.
+Colors: shape ${S.ink}, accent ${S.accent} (under 2% of the frame), ground ${S.ground}.
+Rules: antialias every edge, keep the anchor fixed, and expose stroke width, speed and all three colors as uniforms.`;
+$('pals').innerHTML=PAL.map((p,i)=>`<button class="sw" data-i="${i}" aria-label="${p[0]} palette" title="${p[0]}">${p.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
+$('pals').onclick=e=>{const b=e.target.closest('button');if(!b)return;[,S.ground,S.ink,S.accent]=PAL[b.dataset.i];show();all()};
+for(const i of ['ink','accent','ground'])$(i).oninput=e=>{S[i]=e.target.value;show();all()};
+for(const i of ['width','speed'])$(i).oninput=e=>{S[i]=+e.target.value;show();all()};
+$('fmt').onchange=e=>{S.fmt=e.target.value;save()};
+$('q').oninput=e=>{S.q=e.target.value;filter();save()};
+$('size').onchange=e=>{S.size=e.target.value;filter();save()};
+$('play').onclick=()=>{S.play=!S.play;show()};
+$('copy').onclick=()=>{const s=find(S.id);copy(S.fmt==='toy'?shadertoy(s,S):webgl(s),s.name+' shader copied.')};
+$('brief').onclick=()=>copy(brief(find(S.id)),'Brief copied.');
+const pick=id=>{S.id=id;$('msg').textContent='';benchDirty=true;show()};
+$('fams').onclick=e=>{const b=e.target.closest('.card');if(!b)return;pick(b.dataset.id);try{history.replaceState(null,'','#'+S.id)}catch{}$('bench').scrollIntoView({behavior:still?'auto':'smooth'})};
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(find(id))pick(id)});
+show();filter();
+if(!gl)$('msg').textContent='This browser has WebGL 2 turned off, so the examples can’t be drawn. The code still copies.';
+requestAnimationFrame(frame);
+}
+</script></body></html>
